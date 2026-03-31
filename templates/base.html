@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Geetha Gold{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --gold: #D4AF37;
+      --gold-light: #F5D26B;
+      --gold-dark: #A8892A;
+      --bg-dark: #0E0A05;
+      --bg-card: rgba(255,255,255,0.04);
+      --border-gold: rgba(212,175,55,0.25);
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg-dark); color: #e8e0d0; margin: 0; }
+    h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(14,10,5,0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .nav-brand { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold); letter-spacing: 2px; text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 0.2rem; list-style: none; margin: 0; padding: 0; }
+    .nav-links a {
+      color: #c8bfa8; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.5px;
+      padding: 0.45rem 0.85rem; border-radius: 6px; text-decoration: none;
+      transition: color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); background: rgba(212,175,55,0.08); }
+    .live-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; margin-right: 5px; animation: blink 1.2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;box-shadow:0 0 6px #22c55e} 50%{opacity:0.3;box-shadow:none} }
+    .nav-btn { background: var(--silver); color: #0E0A05; padding: 0.4rem 1.1rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; text-decoration: none; transition: 0.2s; }
+    .nav-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+    /* GLASS CARD */
+    .glass { background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border-gold); border-radius: 16px; }
+    .gold-glow { transition: box-shadow 0.3s, transform 0.3s; }
+    .gold-glow:hover { box-shadow: 0 0 30px rgba(212,175,55,0.3); transform: translateY(-4px); }
+
+    /* SECTION HEADING */
+    .section-title { font-size: 2.2rem; color: var(--gold); text-align: center; margin-bottom: 0.5rem; }
+    .section-sub { text-align: center; color: #8a7f6f; font-size: 0.9rem; margin-bottom: 3rem; letter-spacing: 2px; text-transform: uppercase; }
+
+    /* PRICE BADGES */
+    .up { color: #4ade80; }
+    .down { color: #f87171; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      padding: 0.9rem 1.5rem; border-radius: 10px; font-size: 0.88rem; font-weight: 500;
+      opacity: 0; transition: opacity 0.4s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+    #toast.success { background: #166534; border: 1px solid #22c55e; color: #bbf7d0; }
+    #toast.error { background: #7f1d1d; border: 1px solid #f87171; color: #fecaca; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0E0A05; }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+    {% block extra_style %}{% endblock %}
+  
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="/" class="nav-brand">⚜ GEETHA GOLD</a>
+  <ul class="nav-links">
+    <li><a href="/" class="{% if request.endpoint=='index' %}active{% endif %}">Home</a></li>
+    <li><a href="/live" class="{% if request.endpoint=='live' %}active{% endif %}"><span class="live-dot"></span>Live Rates</a></li>
+    <li><a href="/tools" class="{% if request.endpoint=='tools' %}active{% endif %}">Tools</a></li>
+    <li><a href="/products" class="{% if request.endpoint=='products' %}active{% endif %}">Products</a></li>
+    <li><a href="/pledge" class="{% if request.endpoint=='pledge' %}active{% endif %}">Pledge</a></li>
+    <li><a href="/about" class="{% if request.endpoint=='about' %}active{% endif %}">About</a></li>
+    <li><a href="/contact" class="{% if request.endpoint=='contact' %}active{% endif %}">Contact</a></li>
+    {% if session.get('user') %}
+      {% if session.get('role') == 'admin' %}
+        <li><a href="/admin" class="{% if request.endpoint=='admin' %}active{% endif %}"> Admin</a></li>
+      {% endif %}
+      <li><a href="/logout">Logout</a></li>
+    {% else %}
+      <li><a href="/login" class="nav-btn">Login</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer style="background:#060402; border-top:1px solid var(--border-gold); padding: 3rem 4rem 2rem;">
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2rem; margin-bottom:2rem;">
+    <div>
+      <div style="font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--gold); margin-bottom:0.8rem;">⚜ Geetha Gold</div>
+      <p style="color:#6b6050; font-size:0.85rem; line-height:1.7;">Premium bullion trading platform. Trust, transparency & precision since 1998.</p>
+    </div>
+    <div>
+      <div style="color:var(--gold); font-weight:600; margin-bottom:0.8rem; font-size:0.9rem; letter-spacing:1px;">QUICK LINKS</div>
+      <div style="display:flex; flex-direction:column; gap:0.4rem;">
+        <a href="/live" style="color:#6b6050; font-size:0.85rem; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='#6b6050'">Live Rates</a>
+        <a href="/products" style="color:#6b6050; font-size:0.85rem; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='#6b6050'">Products</a>
+        <a href="/tools" style="color:#6b6050; font-size:0.85rem; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='#6b6050'">Tools</a>
+        <a href="/pledge" style="color:#6b6050; font-size:0.85rem; text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='#6b6050'">Pledge / Loan</a>
+      </div>
+    </div>
+    <div>
+      <div style="color:var(--gold); font-weight:600; margin-bottom:0.8rem; font-size:0.9rem; letter-spacing:1px;">CONTACT</div>
+      <p style="color:#6b6050; font-size:0.85rem; line-height:1.8;">
+        <i class="fas fa-phone" style="color:var(--gold-dark);margin-right:6px;"></i>+91 98765 43210<br>
+        <i class="fas fa-envelope" style="color:var(--gold-dark);margin-right:6px;"></i>info@geethagold.com<br>
+        <i class="fas fa-map-marker-alt" style="color:var(--gold-dark);margin-right:6px;"></i>Bengaluru, Karnataka
+      </p>
+    </div>
+    <div>
+      <div style="color:var(--gold); font-weight:600; margin-bottom:0.8rem; font-size:0.9rem; letter-spacing:1px;">DISCLAIMER</div>
+      <p style="color:#6b6050; font-size:0.82rem; line-height:1.7;">Market rates are for informational purposes only. Transactions are conducted via bank transfer only. Not investment advice.</p>
+    </div>
+  </div>
+  <div style="text-align:center; color:#3d3328; font-size:0.8rem; border-top:1px solid rgba(212,175,55,0.1); padding-top:1.5rem;">
+    © 2026 Geetha Gold. All rights reserved. &nbsp;|&nbsp; Crafted with <span style="color:var(--gold)">♦</span> precision.
+  </div>
+</footer>
+
+<script>
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  setTimeout(() => t.className = '', 3000);
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

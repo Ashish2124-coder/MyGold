@@ -1,0 +1,18 @@
+{
+  "gold_999_per_gram": 14048.14,
+  "gold_916_per_gram": 12868.1,
+  "silver_per_gram": 223.7,
+  "usd_inr": 94.689825,
+  "gold_yesterday_999": 13900,
+  "gold_yesterday_916": 13000,
+  "silver_yesterday": 88.5,
+  "spot_gold_bid": 2312.5,
+  "spot_gold_ask": 2313.0,
+  "spot_gold_low": 2295.0,
+  "spot_gold_high": 2320.0,
+  "spot_silver_bid": 27.45,
+  "spot_silver_ask": 27.5,
+  "spot_silver_low": 27.1,
+  "spot_silver_high": 27.8,
+  "timestamp": "2026-03-31T17:42:13.193023"
+}

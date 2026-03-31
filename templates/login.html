@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Geetha Gold — Login{% endblock %}
+
+{% block extra_style %}
+.login-wrap {
+  min-height: calc(100vh - 68px);
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(212,175,55,0.08) 0%, transparent 70%);
+  padding: 3rem;
+}
+.login-box {
+  width: 100%; max-width: 420px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212,175,55,0.2);
+  border-radius: 20px;
+  padding: 2.5rem;
+}
+.input-field { width:100%; background:rgba(0,0,0,0.3); border:1px solid rgba(212,175,55,0.2); border-radius:10px; color:#e8d8b4; padding:0.8rem 1rem; font-size:0.9rem; font-family:'Poppins',sans-serif; outline:none; transition:border 0.2s; }
+.input-field:focus { border-color:var(--gold); }
+.input-label { font-size:0.78rem; letter-spacing:1px; text-transform:uppercase; color:#6b6050; margin-bottom:0.4rem; display:block; }
+{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="login-box">
+    <div style="text-align:center; margin-bottom:2rem;">
+      <div style="font-size:2.5rem; color:var(--gold);">⚜</div>
+      <h2 style="color:var(--gold); font-size:1.6rem; margin:0.5rem 0 0.2rem;">Geetha Gold</h2>
+      <div style="color:#4b4030; font-size:0.82rem; letter-spacing:1px;">SECURE LOGIN</div>
+    </div>
+
+    {% if error %}
+    <div style="background:#7f1d1d; border:1px solid #ef4444; color:#fecaca; padding:0.8rem 1rem; border-radius:8px; font-size:0.85rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:0.5rem;">
+      <i class="fas fa-exclamation-circle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <div style="margin-bottom:1.2rem;">
+        <label class="input-label">Username</label>
+        <input type="text" name="username" class="input-field" placeholder="Enter username" required autocomplete="username">
+      </div>
+      <div style="margin-bottom:2rem;">
+        <label class="input-label">Password</label>
+        <input type="password" name="password" class="input-field" placeholder="Enter password" required autocomplete="current-password">
+      </div>
+      <button type="submit" style="width:100%; background:var(--gold); color:#060402; border:none; padding:0.9rem; border-radius:10px; font-weight:700; font-size:0.95rem; cursor:pointer; transition:0.2s; font-family:'Poppins',sans-serif;" onmouseover="this.style.background='var(--gold-light)'" onmouseout="this.style.background='var(--gold)'">
+        <i class="fas fa-sign-in-alt" style="margin-right:6px;"></i> Login
+      </button>
+    </form>
+
+    <div style="margin-top:1.5rem; padding:1rem; background:rgba(212,175,55,0.05); border-radius:8px; font-size:0.8rem; color:#4b4030; text-align:center;">
+      <i class="fas fa-info-circle" style="margin-right:4px;"></i>
+      Admin pannel is for authorized personnel only. Please contact the site administrator if you need access.
+      <!-- Demo: admin / admin123 &nbsp;|&nbsp; user / user123 -->
+    </div>
+  </div>
+</div>
+{% endblock %}

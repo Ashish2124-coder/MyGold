@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Geetha Gold — Admin{% endblock %}
+
+{% block extra_style %}
+.input-field {
+  width:100%;
+  background: rgba(20, 15, 8, 0.85); /* darker solid bg for visibility */
+  border:1px solid rgba(212,175,55,0.3);
+  border-radius:10px;
+  color:#f5e6c8; /* light gold text */
+  padding:0.7rem 1rem;
+  font-size:0.88rem;
+  font-family:'Poppins',sans-serif;
+  outline:none;
+  transition: all 0.2s;
+}
+.upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #a89b7a;
+  text-align: center;
+}
+
+.upload-box:hover {
+  border-color: var(--gold);
+  background: rgba(212,175,55,0.08);
+  color: #f5e6c8;
+}
+.input-field:focus { border-color:var(--gold); }
+.input-label { font-size:0.72rem; letter-spacing:1px; text-transform:uppercase; color:#6b6050; margin-bottom:0.4rem; display:block; }
+.admin-btn { background:var(--gold); color:#060402; border:none; padding:0.6rem 1.2rem; border-radius:8px; font-weight:600; font-size:0.82rem; cursor:pointer; transition:0.2s; font-family:'Poppins',sans-serif; }
+.admin-btn:hover { background:var(--gold-light); }
+.del-btn { background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); padding:0.4rem 0.9rem; border-radius:6px; font-size:0.78rem; cursor:pointer; transition:0.2s; font-family:'Poppins',sans-serif; }
+.del-btn:hover { background:rgba(239,68,68,0.25); }
+table { width:100%; border-collapse:collapse; }
+th { color:var(--gold); font-size:0.78rem; letter-spacing:1px; text-transform:uppercase; padding:0.8rem; border-bottom:1px solid var(--border-gold); font-weight:600; text-align:left; }
+td { padding:0.8rem; font-size:0.85rem; border-bottom:1px solid rgba(212,175,55,0.06); vertical-align:middle; }
+{% endblock %}
+
+{% block content %}
+<div style="padding:2.5rem 4rem; max-width:1300px; margin:0 auto;">
+
+  <!-- HEADER -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2.5rem;">
+    <div>
+      <h1 style="color:var(--gold); font-size:2rem; margin:0 0 0.2rem;">Admin Dashboard</h1>
+      <div style="color:#e9e7e4; font-size:0.85rem;">Welcome, <span style="color:var(--gold);">{{ session.user }}</span></div>
+    </div>
+    <a href="/logout" style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); padding:0.6rem 1.2rem; border-radius:8px; font-size:0.82rem; text-decoration:none; transition:0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.25)'" onmouseout="this.style.background='rgba(239,68,68,0.15)'">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-bottom:2rem;">
+
+    <!-- UPDATE RATES -->
+    <div class="glass" style="padding:2rem; border-radius:16px;">
+      <h3 style="color:var(--gold); margin-bottom:1.5rem; font-size:1.2rem;"><i class="fas fa-sliders-h" style="margin-right:8px;"></i>Update Fallback Rates</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div>
+          <label class="input-label">Gold 999 /gram (₹)</label>
+          <input type="number" class="input-field" id="u-g999" placeholder="{{ rates.gold_999_per_gram }}" value="{{ rates.gold_999_per_gram }}">
+        </div>
+        <div>
+          <label class="input-label">Gold 916 /gram (₹)</label>
+          <input type="number" class="input-field" id="u-g916" placeholder="{{ rates.gold_916_per_gram }}" value="{{ rates.gold_916_per_gram }}">
+        </div>
+        <div>
+          <label class="input-label">Silver /gram (₹)</label>
+          <input type="number" class="input-field" id="u-silv" placeholder="{{ rates.silver_per_gram }}" value="{{ rates.silver_per_gram }}" step="0.01">
+        </div>
+        <div>
+          <label class="input-label">USD/INR Rate</label>
+          <input type="number" class="input-field" id="u-usd" placeholder="{{ rates.usd_inr }}" value="{{ rates.usd_inr }}" step="0.01">
+        </div>
+        <div>
+          <label class="input-label">Gold 999 Yesterday</label>
+          <input type="number" class="input-field" id="u-gy999" placeholder="{{ rates.gold_yesterday_999 }}" value="{{ rates.gold_yesterday_999 }}">
+        </div>
+        <div>
+          <label class="input-label">Gold 916 Yesterday</label>
+          <input type="number" class="input-field" id="u-gy916" placeholder="{{ rates.gold_yesterday_916 }}" value="{{ rates.gold_yesterday_916 }}">
+        </div>
+      </div>
+      <button class="admin-btn" style="width:100%; margin-top:1.2rem; padding:0.75rem;" onclick="updateRates()">
+        <i class="fas fa-save" style="margin-right:6px;"></i>Save Fallback Rates
+      </button>
+    </div>
+
+    <!-- ADD PRODUCT -->
+    <div class="glass" style="padding:2rem; border-radius:16px;">
+      <h3 style="color:var(--gold); margin-bottom:1.5rem; font-size:1.2rem;"><i class="fas fa-plus-circle" style="margin-right:8px;"></i>Add New Product</h3>
+      <form method="POST" action="/admin/product/add" enctype="multipart/form-data">
+        <div style="display:flex; flex-direction:column; gap:0.9rem;">
+          <div>
+            <label class="input-label">Product Name</label>
+            <input type="text" name="name" class="input-field" placeholder="e.g. Gold Bar 10g" required>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+            <div>
+              <label class="input-label">Weight</label>
+              <input type="text" name="weight" class="input-field" placeholder="e.g. 10g" required>
+            </div>
+            <div>
+              <label class="input-label">Purity</label>
+              <input type="text" name="purity" class="input-field" placeholder="e.g. 999" required>
+            </div>
+          </div>
+          <div>
+            <label class="input-label">Category</label>
+            <select name="category" class="input-field" style="appearance:none; cursor:pointer;">
+              <option value="Gold">Gold</option>
+              <option value="Silver">Silver</option>
+              <option value="Jewelry">Jewelry</option>
+            </select>
+          </div>
+          <div>
+            <label class="input-label">Image URL</label>
+            <input type="url" name="image" class="input-field" placeholder="https://images.unsplash.com/...">
+          </div>
+          <div>
+            <label class="input-label upload-box">Upload Image</label>
+            <input type="file" name="image_file" class="input-field" accept="image/*">
+          </div>
+          <button type="submit" class="admin-btn" style="padding:0.75rem;">
+            <i class="fas fa-plus" style="margin-right:6px;"></i>Add Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRODUCT LIST -->
+  <div class="glass" style="padding:2rem; border-radius:16px; overflow-x:auto;">
+    <h3 style="color:var(--gold); margin-bottom:1.5rem; font-size:1.2rem;"><i class="fas fa-boxes" style="margin-right:8px;"></i>All Products ({{ products|length }})</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Weight</th>
+          <th>Purity</th>
+          <th>Category</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td style="color:#4b4030;">#{{ p.id }}</td>
+          <td><img src="{{ p.image }}" alt="{{ p.name }}" style="width:50px; height:40px; object-fit:cover; border-radius:6px; border:1px solid var(--border-gold);"></td>
+          <td style="color:#e8d8b4; font-weight:500;">{{ p.name }}</td>
+          <td style="color:#8a7f6f;">{{ p.weight }}</td>
+          <td style="color:#8a7f6f;">{{ p.purity }}</td>
+          <td><span style="background:rgba(212,175,55,0.1); color:var(--gold); border:1px solid rgba(212,175,55,0.2); padding:2px 10px; border-radius:100px; font-size:0.72rem; font-weight:600; letter-spacing:1px;">{{ p.category }}</span></td>
+          <td>
+            <a href="/admin/product/delete/{{ p.id }}" class="del-btn" onclick="return confirm('Delete {{ p.name }}?')">
+              <i class="fas fa-trash-alt"></i> Delete
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function updateRates() {
+  const data = {
+    gold_999_per_gram: parseFloat(document.getElementById('u-g999').value),
+    gold_916_per_gram: parseFloat(document.getElementById('u-g916').value),
+    silver_per_gram: parseFloat(document.getElementById('u-silv').value),
+    usd_inr: parseFloat(document.getElementById('u-usd').value),
+    gold_yesterday_999: parseFloat(document.getElementById('u-gy999').value),
+    gold_yesterday_916: parseFloat(document.getElementById('u-gy916').value),
+  };
+  try {
+    const res = await fetch('/api/update', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    const r = await res.json();
+    if (r.status === 'ok') showToast('Rates updated successfully!');
+    else showToast('Update failed', 'error');
+  } catch(e) {
+    showToast('Network error', 'error');
+  }
+}
+</script>
+{% endblock %}
