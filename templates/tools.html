@@ -515,7 +515,7 @@ let liveGold999 = 7245, liveGold916 = 6640;
 
 async function loadRates() {
   try {
-    const r = await fetch('/api/rates').then(r => r.json());
+    const r = await fetch('/api/rates?t=' + Date.now()).then(r => r.json());
     liveGold999 = r.gold_999_per_gram;
     liveGold916 = r.gold_916_per_gram;
     const rateEl = document.getElementById('calc-rate24');

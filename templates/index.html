@@ -88,8 +88,8 @@
 <!-- HERO -->
 <section class="hero">
   <div style="position:relative; z-index:1; max-width:700px;">
-    <div class="hero-badge fade-up"><i class="fas fa-shield-alt"></i> Trusted Since 1998</div>
-    <h1 class="fade-up delay-1">Geetha Gold <br><em style="font-style:italic;color:#e8d070;">Trusted Deals.</em></h1>
+    <div class="hero-badge fade-up"><i class="fas fa-shield-alt"></i> Trusted Since 2000</div>
+    <h1 class="fade-up delay-1">Geetha Gold <br><em style="font-style:italic;color:#e8d070;">Trusted Deals</em></h1>
     <p class="fade-up delay-2">
       Experience real-time gold & silver pricing with complete transparency.
       India's most trusted bullion platform - where every gram is guaranteed.
@@ -122,11 +122,11 @@
       <div class="rate-value" id="r-silver">Loading…</div>
       <div class="rate-change" id="c-silver"></div>
     </div>
-    <!-- <div class="glass rate-card gold-glow ">
+    <div class="glass rate-card gold-glow ">
       <div class="rate-label ">USD / INR</div>
       <div class="rate-value" id="r-usd">Loading…</div>
       <div class="rate-change" style="color:#8a7f6f; font-size:0.78rem;">Exchange Rate</div>
-    </div> -->
+    </div>
   </div>
   <div style="text-align:center; margin-top:2rem;">
     <a href="/live" class="btn-outline" style="font-size:0.85rem;">View Full Rate Board &rarr;</a>
@@ -213,7 +213,7 @@
       <div style="color:#6b6050; font-size:0.85rem; margin-top:0.3rem;">Years of Trust</div>
     </div>
     <div class="glass trust-item gold-glow">
-      <div class="trust-num">1K+</div>
+      <div class="trust-num">5k+</div>
       <div style="color:#6b6050; font-size:0.85rem; margin-top:0.3rem;">Happy Customers</div>
     </div>
     <div class="glass trust-item gold-glow">
@@ -263,7 +263,7 @@
 <script>
 async function fetchRates() {
   try {
-    const res = await fetch('/api/rates');
+    const res = await fetch('/api/rates?t=' + Date.now());
     const d = await res.json();
     const g999 = d.gold_999_per_gram * 10;
     const g916 = d.gold_916_per_gram * 10;
@@ -283,6 +283,6 @@ async function fetchRates() {
   }
 }
 fetchRates();
-setInterval(fetchRates, 60000);
+setInterval(fetchRates, 10000);
 </script>
 {% endblock %}

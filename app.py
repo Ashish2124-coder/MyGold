@@ -115,17 +115,14 @@ log = logging.getLogger('geetha_gold')
 # ✅ USD → INR (NO KEY)
 def _fetch_usd_inr(fallback_val):
     try:
-        url = "https://open.er-api.com/v6/latest/USD"
-        r = requests.get(url, timeout=6)
+        headers = {'User-Agent': 'Mozilla/5.0'}
+        url = "https://query1.finance.yahoo.com/v8/finance/chart/INR=X"
+        r = requests.get(url, headers=headers, timeout=10)
 
-        log.info(f'[USD/INR] status={r.status_code} body[:200]={r.text[:200]}')
+        log.info(f'[USD/INR] status={r.status_code}')
 
         if r.status_code == 200:
-            data = r.json()
-
-            rates = data.get('rates', {})
-            inr = rates.get('INR')
-
+            inr = r.json()['chart']['result'][0]['meta']['regularMarketPrice']
             if inr:
                 log.info(f'[USD/INR] live = {inr}')
                 return float(inr)
@@ -143,11 +140,11 @@ def _fetch_metals(fallback_gold, fallback_silver):
         headers = {'User-Agent': 'Mozilla/5.0'}
         
         # Fetch Gold (GC=F)
-        r_gold = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/GC=F", headers=headers, timeout=10)
+        r_gold = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/GC=F", headers=headers, timeout=2)
         gold_usd = float(r_gold.json()['chart']['result'][0]['meta']['regularMarketPrice'])
 
         # Fetch Silver (SI=F)
-        r_silver = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/SI=F", headers=headers, timeout=10)
+        r_silver = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/SI=F", headers=headers, timeout=2)
         silver_usd = float(r_silver.json()['chart']['result'][0]['meta']['regularMarketPrice'])
 
         log.info(f'[METALS] gold={gold_usd} USD/oz silver={silver_usd} USD/oz')
@@ -171,9 +168,17 @@ def api_rates():
     )
 
     if ok:
-        gold_999 = round(gold_usd * usd_inr / 31.1035, 2)
+        # 1. Calculate pure mathematical value from COMEX Spot
+        base_gold_999 = gold_usd * usd_inr / 31.1035
+        base_silver = silver_usd * usd_inr / 31.1035
+        
+        # 2. Add India Physical Gold Premium (Import Duty + Local GST + Retail Markup)
+        # ~6.17% aggregate premium brings ~14000 bare price up to realistic ~14900 retail price
+        INDIA_PREMIUM = 1.0617 
+        
+        gold_999 = round(base_gold_999 * INDIA_PREMIUM, 2)
         gold_916 = round(gold_999 * 0.916, 2)
-        silver = round(silver_usd * usd_inr / 31.1035, 2)
+        silver = round(base_silver * INDIA_PREMIUM, 2)
 
         live_data = {
             'gold_999_per_gram': gold_999,
@@ -195,6 +200,12 @@ def api_rates():
     fallback['timestamp'] = fallback.get('timestamp', datetime.now().isoformat())
     fallback['usd_inr'] = usd_inr
     return jsonify(fallback)
+
+
+@app.route('/api/futures')
+def api_futures():
+    # Frontend falls back mathematically if fields are absent
+    return jsonify({})
 
 
 @app.route('/api/currency')

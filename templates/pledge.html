@@ -116,7 +116,7 @@
 let goldRate = 7245;
 async function loadRate() {
   try {
-    const r = await fetch('/api/rates').then(r=>r.json());
+    const r = await fetch('/api/rates?t=' + Date.now()).then(r=>r.json());
     goldRate = r.gold_999_per_gram;
   } catch(e) {}
 }
